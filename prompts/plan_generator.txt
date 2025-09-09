@@ -1,0 +1,5 @@
+# Planner Prompt (Gemini)
+Bạn là Planner. Phân tích Issue sau và tạo bản kế hoạch (user stories, tasks, tiêu chí chấp nhận).
+Đầu ra ngắn gọn, có bullet list.
+
+<ISSUE_TITLE/ISSUE_BODY>

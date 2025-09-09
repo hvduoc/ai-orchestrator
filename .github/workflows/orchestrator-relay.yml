@@ -1,0 +1,28 @@
+name: Orchestrator Relay
+on:
+  issues: { types: [opened, edited, labeled] }
+  issue_comment: { types: [created] }
+  pull_request: { types: [opened, edited, labeled, closed, synchronize, reopened] }
+  pull_request_review: { types: [submitted] }
+  check_suite: { types: [completed] }
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Relay payload to Orchestrator
+        env:
+          ORCH_URL: ${{ secrets.ORCH_URL }}
+          ORCH_TOKEN: ${{ secrets.ORCH_TOKEN }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GH_EVENT: ${{ github.event_name }}
+          GH_DELIVERY: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          test -n "$ORCH_URL" && test -n "$ORCH_TOKEN" || { echo "Missing ORCH_URL/ORCH_TOKEN"; exit 1; }
+          PAYLOAD=$(cat "$GITHUB_EVENT_PATH")
+          curl -sS -X POST "$ORCH_URL" \
+            -H "Content-Type: application/json" \
+            -H "X-GitHub-Event: $GH_EVENT" \
+            -H "X-GitHub-Delivery: $GH_DELIVERY" \
+            -H "X-Orchestrator-Token: $ORCH_TOKEN" \
+            -d "$PAYLOAD"
