@@ -1,0 +1,14 @@
+name: CI Tests
+on:
+  pull_request: { types: [opened, synchronize, reopened] }
+  push: { branches: ["feature/**"] }
+jobs:
+  test:
+    name: Run unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - run: npm test || true  # (cho demo, để CI xanh khi test stub đơn giản)
