@@ -4,12 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --watch src/app.js",
+  "dev": "concurrently \"node --watch src/app.js\" \"node src/worker.js\"",
     "start": "node src/app.js",
     "worker": "node src/worker.js",
     "db:gen": "prisma generate",
     "db:migrate": "prisma migrate dev --name init",
-    "db:studio": "prisma studio"
+  "db:studio": "prisma studio",
+  "dev:prep": "prisma migrate dev --name init && prisma generate"
   },
   "dependencies": {
     "@octokit/rest": "^21.0.2",
@@ -22,6 +23,7 @@
     "undici": "^6.19.8"
   },
   "devDependencies": {
+  "concurrently": "^9.0.1",
     "pino-pretty": "^11.2.2",
     "prisma": "^5.18.0"
   }
