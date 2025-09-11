@@ -1,3 +1,7 @@
+// Route: GET /healthz (liveness probe, không gọi Redis)
+app.get("/healthz", async (req, reply) => {
+  reply.send({ ok: true });
+});
 // Health check endpoint
 app.get("/health", async (req, reply) => {
   const redis = getRedis();
