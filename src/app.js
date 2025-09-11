@@ -1,3 +1,20 @@
+// Health check endpoint
+app.get("/health", async (req, reply) => {
+  const redis = getRedis();
+  let redisStatus = "down";
+  try {
+    // Ping Redis with 2s timeout
+    const pingPromise = redis.ping();
+    await Promise.race([
+      pingPromise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 2000))
+    ]);
+    redisStatus = "up";
+  } catch {
+    redisStatus = "down";
+  }
+  reply.send({ ok: true, redis: redisStatus });
+});
 // src/app.js (Đã sửa lỗi và nâng cấp Giai đoạn 2)
 import Fastify from "fastify";
 import crypto from "crypto";
