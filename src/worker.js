@@ -1,13 +1,22 @@
-import { Worker } from "bullmq";
+import dotenv from "dotenv";
+dotenv.config();
+import { Worker, Queue } from "bullmq";
 import { getOctokit, parseRepoFromPayload } from "./github.js";
 import { upsertRequest, addRun, finishRun } from "./state.js";
 import { callGeminiPlanner, callOpenAIArchitect, callOpenAIQA } from "./ai/clients.js";
 import fs from "fs/promises";
-import { getRedis } from "./lib/redis.js"; // Sử dụng Redis singleton helper
+// Không dùng ioredis client riêng lẻ, dùng connection object như app.js
 import path from "path";
 import url from "url";
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
+
+const connection = {
+  url: process.env.REDIS_URL,
+  maxRetriesPerRequest: null,
+  enableReadyCheck: false,
+  connectTimeout: 15000
+};
 
 const worker = new Worker(
   "events",
@@ -27,7 +36,7 @@ const worker = new Worker(
       if (payload.action === "completed") await handleCheckSuiteCompleted(payload);
     }
   },
-  { connection: getRedis() }
+  { connection }
 );
 
 worker.on("completed", (job) => console.log("✔ job done", job.id));
