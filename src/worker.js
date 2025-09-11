@@ -3,6 +3,7 @@ import { getOctokit, parseRepoFromPayload } from "./github.js";
 import { upsertRequest, addRun, finishRun } from "./state.js";
 import { callGeminiPlanner, callOpenAIArchitect, callOpenAIQA } from "./ai/clients.js";
 import fs from "fs/promises";
+import { getRedis } from "./lib/redis.js"; // Sử dụng Redis singleton helper
 import path from "path";
 import url from "url";
 
@@ -26,7 +27,7 @@ const worker = new Worker(
       if (payload.action === "completed") await handleCheckSuiteCompleted(payload);
     }
   },
-  { connection: { url: process.env.REDIS_URL } }
+  { connection: getRedis() }
 );
 
 worker.on("completed", (job) => console.log("✔ job done", job.id));
