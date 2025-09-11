@@ -1,3 +1,27 @@
+## Health & Debug
+
+- **Kiểm tra liveness:**
+	```sh
+	curl http://localhost:3000/healthz
+	```
+- **Kiểm tra health + Redis:**
+	```sh
+	curl http://localhost:3000/health
+	```
+- **Test Redis độc lập:**
+	```sh
+	node scripts/check-redis.mjs
+	```
+
+- **Nhắc cấu hình:**
+	- ORCH_TOKEN: Token xác thực webhook relay (đặt trong .env và GitHub Actions Secret)
+	- GITHUB_WEBHOOK_SECRET hoặc GH_WEBHOOK_SECRET: Secret dùng xác thực HMAC webhook GitHub
+	- REDIS_URL: Khi dùng Upstash phải là `rediss://default:<TOKEN>@<HOST>.upstash.io:6379`
+
+- **Cấu hình Webhook GitHub:**
+	- Payload URL: `https://<domain>/api/v1/github/events`
+	- Secret: trùng với GITHUB_WEBHOOK_SECRET hoặc GH_WEBHOOK_SECRET
+	- Chọn các sự kiện cần thiết (issues, pull_request, check_suite, ...)
 
 ## Quick E2E Test (MOCK_MODE)
 
